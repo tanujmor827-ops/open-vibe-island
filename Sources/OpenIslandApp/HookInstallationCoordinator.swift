@@ -31,6 +31,11 @@ final class HookInstallationCoordinator {
     var grokHookStatus: GrokHookInstallationStatus?
     var zcodeHookStatus: ZCodeHookInstallationStatus?
     var hermesHookStatus: HermesHookInstallationStatus?
+    var devinHookStatus: CompatibleHookInstallationStatus?
+    var minimaxHookStatus: CompatibleHookInstallationStatus?
+    var freebuffHookStatus: CompatibleHookInstallationStatus?
+    var antigravityHookStatus: AntigravityHookInstallationStatus?
+    var antigravityIDEHookStatus: AntigravityHookInstallationStatus?
     var piExtensionStatus: PiExtensionInstallationStatus?
     var ohMyPiExtensionStatus: PiExtensionInstallationStatus?
     var claudeStatusLineStatus: ClaudeStatusLineInstallationStatus?
@@ -50,6 +55,11 @@ final class HookInstallationCoordinator {
     var isGrokHookSetupBusy = false
     var isZcodeHookSetupBusy = false
     var isHermesHookSetupBusy = false
+    var isDevinHookSetupBusy = false
+    var isMinimaxHookSetupBusy = false
+    var isFreebuffHookSetupBusy = false
+    var isAntigravityHookSetupBusy = false
+    var isAntigravityIDEHookSetupBusy = false
     var isPiSetupBusy = false
     var isOhMyPiSetupBusy = false
     var isClaudeUsageSetupBusy = false
@@ -107,6 +117,22 @@ final class HookInstallationCoordinator {
     @ObservationIgnored
     private let zcodeHookInstallationManager = ZCodeHookInstallationManager()
     private let hermesHookInstallationManager = HermesHookInstallationManager()
+
+    @ObservationIgnored
+    private lazy var devinHookInstallationManager = CompatibleHookInstallationManager(profile: CompatibleHookProfiles.devin())
+
+    @ObservationIgnored
+    private lazy var minimaxHookInstallationManager = CompatibleHookInstallationManager(profile: CompatibleHookProfiles.minimax())
+
+    @ObservationIgnored
+    private lazy var freebuffHookInstallationManager = CompatibleHookInstallationManager(profile: CompatibleHookProfiles.freebuff())
+
+    @ObservationIgnored
+    private lazy var antigravityHookInstallationManager = AntigravityHookInstallationManager(profile: .app())
+
+    @ObservationIgnored
+    private lazy var antigravityIDEHookInstallationManager = AntigravityHookInstallationManager(profile: .ide())
+
     private let piExtensionInstallationManager: PiExtensionInstallationManager
 
     @ObservationIgnored
@@ -183,6 +209,12 @@ final class HookInstallationCoordinator {
     var hermesHooksInstalled: Bool {
         hermesHookStatus?.managedHooksPresent == true
     }
+
+    var devinHooksInstalled: Bool { devinHookStatus?.managedHooksPresent == true }
+    var minimaxHooksInstalled: Bool { minimaxHookStatus?.managedHooksPresent == true }
+    var freebuffHooksInstalled: Bool { freebuffHookStatus?.managedHooksPresent == true }
+    var antigravityHooksInstalled: Bool { antigravityHookStatus?.managedHooksPresent == true }
+    var antigravityIDEHooksInstalled: Bool { antigravityIDEHookStatus?.managedHooksPresent == true }
 
     var piExtensionInstalled: Bool {
         piExtensionStatus?.isInstalled == true
@@ -510,6 +542,61 @@ final class HookInstallationCoordinator {
         }
 
         return "no managed Hermes hooks"
+    }
+
+    var devinHookStatusTitle: String {
+        devinHooksInstalled ? "Devin hooks installed" : (hooksBinaryURL == nil ? "Hook binary not found" : "Devin hooks not installed")
+    }
+
+    var devinHookStatusSummary: String {
+        guard devinHookStatus != nil else { return "Reading ~/.config/devin/config.json." }
+        if devinHooksInstalled { return "managed hooks present" }
+        if hooksBinaryURL == nil { return "Build OpenIslandHooks before installing." }
+        return "no managed Devin hooks"
+    }
+
+    var minimaxHookStatusTitle: String {
+        minimaxHooksInstalled ? "MiniMax Code hooks installed" : (hooksBinaryURL == nil ? "Hook binary not found" : "MiniMax Code hooks not installed")
+    }
+
+    var minimaxHookStatusSummary: String {
+        guard minimaxHookStatus != nil else { return "Reading ~/.minimax/hooks.json." }
+        if minimaxHooksInstalled { return "managed hooks present" }
+        if hooksBinaryURL == nil { return "Build OpenIslandHooks before installing." }
+        return "no managed MiniMax Code hooks"
+    }
+
+    var freebuffHookStatusTitle: String {
+        freebuffHooksInstalled ? "Freebuff hooks installed" : (hooksBinaryURL == nil ? "Hook binary not found" : "Freebuff hooks not installed")
+    }
+
+    var freebuffHookStatusSummary: String {
+        guard freebuffHookStatus != nil else { return "Reading ~/.agents/hooks.json." }
+        if freebuffHooksInstalled { return "managed hooks present" }
+        if hooksBinaryURL == nil { return "Build OpenIslandHooks before installing." }
+        return "no managed Freebuff hooks"
+    }
+
+    var antigravityHookStatusTitle: String {
+        antigravityHooksInstalled ? "Antigravity hooks installed" : (hooksBinaryURL == nil ? "Hook binary not found" : "Antigravity hooks not installed")
+    }
+
+    var antigravityHookStatusSummary: String {
+        guard antigravityHookStatus != nil else { return "Reading ~/.gemini/config/hooks.json." }
+        if antigravityHooksInstalled { return "managed hooks present" }
+        if hooksBinaryURL == nil { return "Build OpenIslandHooks before installing." }
+        return "no managed Antigravity hooks"
+    }
+
+    var antigravityIDEHookStatusTitle: String {
+        antigravityIDEHooksInstalled ? "Antigravity IDE hooks installed" : (hooksBinaryURL == nil ? "Hook binary not found" : "Antigravity IDE hooks not installed")
+    }
+
+    var antigravityIDEHookStatusSummary: String {
+        guard antigravityIDEHookStatus != nil else { return "Reading ~/.gemini/antigravity-ide/hooks.json." }
+        if antigravityIDEHooksInstalled { return "managed hooks present" }
+        if hooksBinaryURL == nil { return "Build OpenIslandHooks before installing." }
+        return "no managed Antigravity IDE hooks"
     }
 
     var codexHookStatusTitle: String {
@@ -852,6 +939,56 @@ final class HookInstallationCoordinator {
             group.addTask { @MainActor [weak self] in
                 guard let self else { return }
                 do {
+                    let status = try self.devinHookInstallationManager.status(hooksBinaryURL: self.hooksBinaryURL)
+                    self.devinHookStatus = status
+                } catch {
+                    self.onStatusMessage?("Failed to read Devin hook status: \(error.localizedDescription)")
+                }
+            }
+
+            group.addTask { @MainActor [weak self] in
+                guard let self else { return }
+                do {
+                    let status = try self.minimaxHookInstallationManager.status(hooksBinaryURL: self.hooksBinaryURL)
+                    self.minimaxHookStatus = status
+                } catch {
+                    self.onStatusMessage?("Failed to read MiniMax hook status: \(error.localizedDescription)")
+                }
+            }
+
+            group.addTask { @MainActor [weak self] in
+                guard let self else { return }
+                do {
+                    let status = try self.freebuffHookInstallationManager.status(hooksBinaryURL: self.hooksBinaryURL)
+                    self.freebuffHookStatus = status
+                } catch {
+                    self.onStatusMessage?("Failed to read Freebuff hook status: \(error.localizedDescription)")
+                }
+            }
+
+            group.addTask { @MainActor [weak self] in
+                guard let self else { return }
+                do {
+                    let status = try self.antigravityHookInstallationManager.status(hooksBinaryURL: self.hooksBinaryURL)
+                    self.antigravityHookStatus = status
+                } catch {
+                    self.onStatusMessage?("Failed to read Antigravity hook status: \(error.localizedDescription)")
+                }
+            }
+
+            group.addTask { @MainActor [weak self] in
+                guard let self else { return }
+                do {
+                    let status = try self.antigravityIDEHookInstallationManager.status(hooksBinaryURL: self.hooksBinaryURL)
+                    self.antigravityIDEHookStatus = status
+                } catch {
+                    self.onStatusMessage?("Failed to read Antigravity IDE hook status: \(error.localizedDescription)")
+                }
+            }
+
+            group.addTask { @MainActor [weak self] in
+                guard let self else { return }
+                do {
                     let status = try self.hermesHookInstallationManager.status(hooksBinaryURL: self.hooksBinaryURL)
                     self.hermesHookStatus = status
                 } catch {
@@ -1061,6 +1198,12 @@ final class HookInstallationCoordinator {
         case .pi: return !(piExtensionStatus?.isCurrent ?? false)
         case .ohMyPi: return !(ohMyPiExtensionStatus?.isCurrent ?? false)
         case .hermes: return !hermesHooksInstalled
+        case .t3code: return false
+        case .devin: return !devinHooksInstalled
+        case .minimaxCode: return !minimaxHooksInstalled
+        case .freebuff: return !freebuffHooksInstalled
+        case .antigravity: return !antigravityHooksInstalled
+        case .antigravityIDE: return !antigravityIDEHooksInstalled
         case .claudeUsageBridge: return !claudeUsageInstalled
         }
     }
@@ -1090,6 +1233,12 @@ final class HookInstallationCoordinator {
             case .pi: return piExtensionInstalled
             case .ohMyPi: return ohMyPiExtensionInstalled
             case .hermes: return hermesHooksInstalled
+            case .t3code: return false
+            case .devin: return devinHooksInstalled
+            case .minimaxCode: return minimaxHooksInstalled
+            case .freebuff: return freebuffHooksInstalled
+            case .antigravity: return antigravityHooksInstalled
+            case .antigravityIDE: return antigravityIDEHooksInstalled
             case .claudeUsageBridge: return claudeUsageInstalled
             }
         }
@@ -1350,6 +1499,71 @@ final class HookInstallationCoordinator {
         updateHermesHooks(userMessage: "Removing Hermes hooks.", intent: .uninstalled) { manager in
             try manager.uninstall()
         }
+    }
+
+    func installDevinHooks() {
+        guard let hooksBinaryURL else { return reportMissingHooksBinary() }
+        updateCompatibleHooks(name: "Devin", intent: .installed, busy: \.isDevinHookSetupBusy) { manager in
+            try manager.install(hooksBinaryURL: hooksBinaryURL)
+        } apply: { self.devinHookStatus = $0 }
+    }
+
+    func uninstallDevinHooks() {
+        updateCompatibleHooks(name: "Devin", intent: .uninstalled, busy: \.isDevinHookSetupBusy) { manager in
+            try manager.uninstall()
+        } apply: { self.devinHookStatus = $0 }
+    }
+
+    func installMinimaxHooks() {
+        guard let hooksBinaryURL else { return reportMissingHooksBinary() }
+        updateCompatibleHooks(name: "MiniMax Code", intent: .installed, busy: \.isMinimaxHookSetupBusy) { manager in
+            try manager.install(hooksBinaryURL: hooksBinaryURL)
+        } apply: { self.minimaxHookStatus = $0 }
+    }
+
+    func uninstallMinimaxHooks() {
+        updateCompatibleHooks(name: "MiniMax Code", intent: .uninstalled, busy: \.isMinimaxHookSetupBusy) { manager in
+            try manager.uninstall()
+        } apply: { self.minimaxHookStatus = $0 }
+    }
+
+    func installFreebuffHooks() {
+        guard let hooksBinaryURL else { return reportMissingHooksBinary() }
+        updateCompatibleHooks(name: "Freebuff", intent: .installed, busy: \.isFreebuffHookSetupBusy) { manager in
+            try manager.install(hooksBinaryURL: hooksBinaryURL)
+        } apply: { self.freebuffHookStatus = $0 }
+    }
+
+    func uninstallFreebuffHooks() {
+        updateCompatibleHooks(name: "Freebuff", intent: .uninstalled, busy: \.isFreebuffHookSetupBusy) { manager in
+            try manager.uninstall()
+        } apply: { self.freebuffHookStatus = $0 }
+    }
+
+    func installAntigravityHooks() {
+        guard let hooksBinaryURL else { return reportMissingHooksBinary() }
+        updateAntigravityHooks(name: "Antigravity", intent: .installed, busy: \.isAntigravityHookSetupBusy) { manager in
+            try manager.install(hooksBinaryURL: hooksBinaryURL)
+        } apply: { self.antigravityHookStatus = $0 }
+    }
+
+    func uninstallAntigravityHooks() {
+        updateAntigravityHooks(name: "Antigravity", intent: .uninstalled, busy: \.isAntigravityHookSetupBusy) { manager in
+            try manager.uninstall()
+        } apply: { self.antigravityHookStatus = $0 }
+    }
+
+    func installAntigravityIDEHooks() {
+        guard let hooksBinaryURL else { return reportMissingHooksBinary() }
+        updateAntigravityHooks(name: "Antigravity IDE", intent: .installed, busy: \.isAntigravityIDEHookSetupBusy) { manager in
+            try manager.install(hooksBinaryURL: hooksBinaryURL)
+        } apply: { self.antigravityIDEHookStatus = $0 }
+    }
+
+    func uninstallAntigravityIDEHooks() {
+        updateAntigravityHooks(name: "Antigravity IDE", intent: .uninstalled, busy: \.isAntigravityIDEHookSetupBusy) { manager in
+            try manager.uninstall()
+        } apply: { self.antigravityIDEHookStatus = $0 }
     }
 
     func installPiExtension() {
@@ -1734,6 +1948,88 @@ final class HookInstallationCoordinator {
             } catch {
                 self.onStatusMessage?("Hermes hook update failed: \(error.localizedDescription)")
             }
+        }
+    }
+
+    private func reportMissingHooksBinary() {
+        onStatusMessage?("Could not find a local OpenIslandHooks binary. Build the package first.")
+    }
+
+    private func updateCompatibleHooks(
+        name: String,
+        intent: AgentHookIntent,
+        busy: ReferenceWritableKeyPath<HookInstallationCoordinator, Bool>,
+        operation: @escaping (CompatibleHookInstallationManager) throws -> CompatibleHookInstallationStatus,
+        apply: @escaping (CompatibleHookInstallationStatus) -> Void
+    ) {
+        let manager = compatibleManager(for: name)
+        let agent = compatibleAgent(for: name)
+        self[keyPath: busy] = true
+        onStatusMessage?(intent == .installed ? "Installing \(name) hooks." : "Removing \(name) hooks.")
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self[keyPath: busy] = false }
+
+            do {
+                let status = try operation(manager)
+                apply(status)
+                self.intentStore.setIntent(intent, for: agent)
+                self.onStatusMessage?(status.managedHooksPresent
+                    ? "\(name) hooks are installed and ready."
+                    : "\(name) hooks are not installed.")
+            } catch {
+                self.onStatusMessage?("\(name) hook update failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func updateAntigravityHooks(
+        name: String,
+        intent: AgentHookIntent,
+        busy: ReferenceWritableKeyPath<HookInstallationCoordinator, Bool>,
+        operation: @escaping (AntigravityHookInstallationManager) throws -> AntigravityHookInstallationStatus,
+        apply: @escaping (AntigravityHookInstallationStatus) -> Void
+    ) {
+        let manager = name == "Antigravity IDE"
+            ? antigravityIDEHookInstallationManager
+            : antigravityHookInstallationManager
+        let agent: AgentIdentifier = name == "Antigravity IDE" ? .antigravityIDE : .antigravity
+        self[keyPath: busy] = true
+        onStatusMessage?(intent == .installed ? "Installing \(name) hooks." : "Removing \(name) hooks.")
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self[keyPath: busy] = false }
+
+            do {
+                let status = try operation(manager)
+                apply(status)
+                self.intentStore.setIntent(intent, for: agent)
+                self.onStatusMessage?(status.managedHooksPresent
+                    ? "\(name) hooks are installed and ready."
+                    : "\(name) hooks are not installed.")
+            } catch {
+                self.onStatusMessage?("\(name) hook update failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func compatibleManager(for name: String) -> CompatibleHookInstallationManager {
+        switch name {
+        case "Devin": return devinHookInstallationManager
+        case "MiniMax Code": return minimaxHookInstallationManager
+        case "Freebuff": return freebuffHookInstallationManager
+        default: return devinHookInstallationManager
+        }
+    }
+
+    private func compatibleAgent(for name: String) -> AgentIdentifier {
+        switch name {
+        case "Devin": return .devin
+        case "MiniMax Code": return .minimaxCode
+        case "Freebuff": return .freebuff
+        default: return .devin
         }
     }
 

@@ -16,6 +16,12 @@ public enum AgentTool: String, CaseIterable, Codable, Sendable {
     case ohMyPi
     case zcode
     case hermes
+    case t3code
+    case antigravity
+    case antigravityIDE
+    case minimaxCode
+    case devin
+    case freebuff
 
     public var displayName: String {
         switch self {
@@ -49,6 +55,18 @@ public enum AgentTool: String, CaseIterable, Codable, Sendable {
             "ZCode"
         case .hermes:
             "Hermes"
+        case .t3code:
+            "T3 Code"
+        case .antigravity:
+            "Antigravity"
+        case .antigravityIDE:
+            "Antigravity IDE"
+        case .minimaxCode:
+            "MiniMax Code"
+        case .devin:
+            "Devin"
+        case .freebuff:
+            "Freebuff"
         }
     }
 
@@ -84,6 +102,18 @@ public enum AgentTool: String, CaseIterable, Codable, Sendable {
             "ZCODE"
         case .hermes:
             "HERMES"
+        case .t3code:
+            "T3"
+        case .antigravity:
+            "ANTIGRAVITY"
+        case .antigravityIDE:
+            "AG IDE"
+        case .minimaxCode:
+            "MINIMAX"
+        case .devin:
+            "DEVIN"
+        case .freebuff:
+            "FREEBUFF"
         }
     }
 
@@ -117,6 +147,12 @@ public enum AgentTool: String, CaseIterable, Codable, Sendable {
         case .ohMyPi:     "#f472b6"
         case .zcode:      "#2dd4bf"
         case .hermes:     "#38bdf8"
+        case .t3code:     "#f97316"
+        case .antigravity: "#8b9cff"
+        case .antigravityIDE: "#5b8cff"
+        case .minimaxCode: "#f43f5e"
+        case .devin:      "#10b981"
+        case .freebuff:   "#eab308"
         }
     }
 }

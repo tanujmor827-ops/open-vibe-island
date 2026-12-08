@@ -30,11 +30,24 @@ struct OpenIslandHooksCLI {
 
         var isClaudeFormat: Bool {
             switch self {
-            case .claude, .qoder, .qwen, .factory, .droid, .codebuddy, .kimi, .zcode, .t3code, .antigravity, .antigravityide, .minimax, .devin, .freebuff:
+            case .claude, .qoder, .qwen, .factory, .droid, .codebuddy, .kimi, .zcode, .t3code, .minimax, .devin:
                 return true
-            case .codex, .cursor, .gemini, .grok, .hermes:
+            case .codex, .cursor, .gemini, .grok, .hermes, .antigravity, .antigravityide, .freebuff:
                 return false
             }
+        }
+
+        static func isT3CodeHost(environment: [String: String]) -> Bool {
+            let t3Signals = [
+                environment["T3CODE_HOME"],
+                environment["T3CODE_CLI_PATH"],
+                environment["T3CODE_DESKTOP_HOST_SCOPE"],
+            ]
+            if t3Signals.contains(where: { $0?.isEmpty == false }) {
+                return true
+            }
+
+            return environment["CODEX_INTERNAL_ORIGINATOR_OVERRIDE"]?.contains("T3") == true
         }
     }
 
@@ -53,7 +66,20 @@ struct OpenIslandHooksCLI {
 
             let arguments = Array(CommandLine.arguments.dropFirst())
             let source = hookSource(arguments: arguments)
-            let sourceString = rawSourceString(arguments: arguments)
+            var sourceString = rawSourceString(arguments: arguments) ?? source.rawValue
+            let environment = ProcessInfo.processInfo.environment
+
+            // T3 Code drives provider CLIs (Claude Code, Codex, ...) with their
+            // own configurations. When T3 is the host, report the run under the
+            // "t3-code" pill instead of the underlying provider. Only the
+            // Claude-compatible path is tagged for now; Codex runs keep their
+            // own tool tag.
+            if source != .t3code,
+               source.isClaudeFormat,
+               HookSource.isT3CodeHost(environment: environment) {
+                sourceString = "t3code"
+            }
+
             let decoder = JSONDecoder()
             let client = BridgeCommandClient(socketURL: BridgeSocketLocation.currentURL())
 
@@ -76,7 +102,7 @@ struct OpenIslandHooksCLI {
                 if let output = try CodexHookOutputEncoder.standardOutput(for: response) {
                     FileHandle.standardOutput.write(output)
                 }
-            case .claude, .qoder, .qwen, .factory, .droid, .codebuddy, .kimi, .zcode, .t3code, .antigravity, .antigravityide, .minimax, .devin, .freebuff:
+            case .claude, .qoder, .qwen, .factory, .droid, .codebuddy, .kimi, .zcode, .t3code, .minimax, .devin:
                 var payload = try decoder
                     .decode(ClaudeHookPayload.self, from: input)
                     .withRuntimeContext(environment: ProcessInfo.processInfo.environment)
@@ -95,6 +121,31 @@ struct OpenIslandHooksCLI {
                 if let output = try ClaudeHookOutputEncoder.standardOutput(for: response) {
                     FileHandle.standardOutput.write(output)
                 }
+            case .antigravity, .antigravityide:
+                var payload = try decoder
+                    .decode(AntigravityHookPayload.self, from: input)
+                payload.terminalApp = payload.terminalApp ?? HostAppResolver.hostAppName()
+                payload.hookSource = sourceString
+
+                let timeout: TimeInterval = payload.hookEventName == .preToolUse ? 45 : 20
+
+                guard (try? client.send(.processAntigravityHook(payload), timeout: timeout)) != nil else {
+                    logStderr("bridge unavailable for antigravity hook (\(payload.hookEventName.rawValue))")
+                    return
+                }
+
+                if let output = AntigravityHookOutputEncoder.standardOutput(for: payload) {
+                    FileHandle.standardOutput.write(output)
+                }
+            case .freebuff:
+                var payload = try decoder
+                    .decode(FreebuffHookPayload.self, from: input)
+                payload.terminalApp = payload.terminalApp ?? HostAppResolver.hostAppName()
+                payload.hookSource = sourceString
+
+                // Fire-and-forget: Freebuff parses stdout for hook decisions,
+                // and Open Island only observes tool calls.
+                _ = try? client.send(.processFreebuffHook(payload), timeout: 20)
             case .cursor:
                 let payload = try decoder.decode(CursorHookPayload.self, from: input)
 

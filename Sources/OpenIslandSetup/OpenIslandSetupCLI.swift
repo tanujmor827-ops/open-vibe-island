@@ -64,6 +64,11 @@ private struct SetupCommand {
     let grokDirectory: URL
     let zcodeDirectory: URL
     let hermesDirectory: URL
+    let devinDirectory: URL
+    let minimaxDirectory: URL
+    let freebuffDirectory: URL
+    let antigravityDirectory: URL
+    let antigravityIDEDirectory: URL
     let hooksBinary: URL?
 
     init(arguments: [String]) throws {
@@ -81,6 +86,11 @@ private struct SetupCommand {
         var grokDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".grok", isDirectory: true)
         var zcodeDirectory = ZCodeHookInstallationManager.defaultDirectory
         var hermesDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".hermes", isDirectory: true)
+        var devinDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/devin", isDirectory: true)
+        var minimaxDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".minimax", isDirectory: true)
+        var freebuffDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".agents", isDirectory: true)
+        var antigravityDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/config", isDirectory: true)
+        var antigravityIDEDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/antigravity-ide", isDirectory: true)
 
         var index = 1
         while index < arguments.count {
@@ -134,6 +144,41 @@ private struct SetupCommand {
                 }
                 hermesDirectory = URL(fileURLWithPath: arguments[index]).standardizedFileURL
 
+            case "--devin-dir":
+                index += 1
+                guard index < arguments.count else {
+                    throw SetupError.missingValue("--devin-dir")
+                }
+                devinDirectory = URL(fileURLWithPath: arguments[index]).standardizedFileURL
+
+            case "--minimax-dir":
+                index += 1
+                guard index < arguments.count else {
+                    throw SetupError.missingValue("--minimax-dir")
+                }
+                minimaxDirectory = URL(fileURLWithPath: arguments[index]).standardizedFileURL
+
+            case "--freebuff-dir":
+                index += 1
+                guard index < arguments.count else {
+                    throw SetupError.missingValue("--freebuff-dir")
+                }
+                freebuffDirectory = URL(fileURLWithPath: arguments[index]).standardizedFileURL
+
+            case "--antigravity-dir":
+                index += 1
+                guard index < arguments.count else {
+                    throw SetupError.missingValue("--antigravity-dir")
+                }
+                antigravityDirectory = URL(fileURLWithPath: arguments[index]).standardizedFileURL
+
+            case "--antigravity-ide-dir":
+                index += 1
+                guard index < arguments.count else {
+                    throw SetupError.missingValue("--antigravity-ide-dir")
+                }
+                antigravityIDEDirectory = URL(fileURLWithPath: arguments[index]).standardizedFileURL
+
             default:
                 throw SetupError.unexpectedArgument(arguments[index])
             }
@@ -141,7 +186,7 @@ private struct SetupCommand {
             index += 1
         }
 
-        if (action == .install || action == .installClaude || action == .installKimi || action == .installGrok || action == .installZcode || action == .installHermes), hooksBinary == nil {
+        if (action == .install || action == .installClaude || action == .installKimi || action == .installGrok || action == .installZcode || action == .installHermes || action == .installT3Code || action == .installAntigravity || action == .installAntigravityIDE || action == .installMinimax || action == .installDevin || action == .installFreebuff), hooksBinary == nil {
             hooksBinary = HooksBinaryLocator.locate()
         }
 
@@ -151,6 +196,11 @@ private struct SetupCommand {
         self.grokDirectory = grokDirectory
         self.zcodeDirectory = zcodeDirectory
         self.hermesDirectory = hermesDirectory
+        self.devinDirectory = devinDirectory
+        self.minimaxDirectory = minimaxDirectory
+        self.freebuffDirectory = freebuffDirectory
+        self.antigravityDirectory = antigravityDirectory
+        self.antigravityIDEDirectory = antigravityIDEDirectory
         self.hooksBinary = hooksBinary
     }
 
@@ -192,13 +242,42 @@ private struct SetupCommand {
             try uninstallHermes()
         case .statusHermes:
             try statusHermes()
-        case .installT3Code, .installAntigravity, .installAntigravityIDE, .installMinimax, .installDevin, .installFreebuff:
-            print("Not yet supported: no verified hook format. See docs/agents/.")
-        case .uninstallT3Code, .uninstallAntigravity, .uninstallAntigravityIDE, .uninstallMinimax, .uninstallDevin, .uninstallFreebuff:
-            print("Not yet supported: no verified hook format. See docs/agents/.")
-        case .statusT3Code, .statusAntigravity, .statusAntigravityIDE, .statusMinimax, .statusDevin, .statusFreebuff:
-            print("Managed hooks present: no")
-            print("Status: not yet supported (no verified hook format).")
+        case .installT3Code:
+            try installT3Code()
+        case .uninstallT3Code:
+            try uninstallT3Code()
+        case .statusT3Code:
+            try statusT3Code()
+        case .installAntigravity:
+            try installAntigravity()
+        case .uninstallAntigravity:
+            try uninstallAntigravity()
+        case .statusAntigravity:
+            try statusAntigravity()
+        case .installAntigravityIDE:
+            try installAntigravityIDE()
+        case .uninstallAntigravityIDE:
+            try uninstallAntigravityIDE()
+        case .statusAntigravityIDE:
+            try statusAntigravityIDE()
+        case .installMinimax:
+            try installMinimax()
+        case .uninstallMinimax:
+            try uninstallMinimax()
+        case .statusMinimax:
+            try statusMinimax()
+        case .installDevin:
+            try installDevin()
+        case .uninstallDevin:
+            try uninstallDevin()
+        case .statusDevin:
+            try statusDevin()
+        case .installFreebuff:
+            try installFreebuff()
+        case .uninstallFreebuff:
+            try uninstallFreebuff()
+        case .statusFreebuff:
+            try statusFreebuff()
         }
     }
 
@@ -463,6 +542,194 @@ private struct SetupCommand {
             print("Manifest: missing")
         }
     }
+
+    // MARK: - T3 Code
+
+    private func installT3Code() throws {
+        print("T3 Code has no user-level hook file: it drives the underlying agent CLIs with their own configs.")
+        print("Open Island tags T3 runs as \"t3-code\" when T3CODE_HOME, T3CODE_CLI_PATH, or T3CODE_DESKTOP_HOST_SCOPE is set.")
+        print("Install the Claude Code hooks (installClaude) so T3's Claude runs reach Open Island.")
+    }
+
+    private func uninstallT3Code() throws {
+        print("T3 Code has no Open Island hook file to remove.")
+    }
+
+    private func statusT3Code() throws {
+        print("T3 Code: env-based tagging (no hook file).")
+        print("Managed hooks present: no")
+    }
+
+    // MARK: - Antigravity
+
+    private var antigravityProfile: AntigravityHookProfile {
+        AntigravityHookProfile(
+            identifier: .antigravity,
+            baseDirectory: antigravityDirectory,
+            hookSource: "antigravity"
+        )
+    }
+
+    private var antigravityIDEProfile: AntigravityHookProfile {
+        AntigravityHookProfile(
+            identifier: .antigravityIDE,
+            baseDirectory: antigravityIDEDirectory,
+            hookSource: "antigravityide"
+        )
+    }
+
+    private func installAntigravity() throws {
+        try installAntigravity(profile: antigravityProfile)
+    }
+
+    private func uninstallAntigravity() throws {
+        try uninstallAntigravity(profile: antigravityProfile)
+    }
+
+    private func statusAntigravity() throws {
+        try statusAntigravity(profile: antigravityProfile)
+    }
+
+    private func installAntigravityIDE() throws {
+        try installAntigravity(profile: antigravityIDEProfile)
+    }
+
+    private func uninstallAntigravityIDE() throws {
+        try uninstallAntigravity(profile: antigravityIDEProfile)
+    }
+
+    private func statusAntigravityIDE() throws {
+        try statusAntigravity(profile: antigravityIDEProfile)
+    }
+
+    private func installAntigravity(profile: AntigravityHookProfile) throws {
+        guard let hooksBinary else {
+            throw SetupError.usage
+        }
+
+        let manager = AntigravityHookInstallationManager(profile: profile)
+        let status = try manager.install(hooksBinaryURL: hooksBinary)
+
+        print("Installed Open Island \(status.profile.identifier == .antigravity ? "Antigravity" : "Antigravity IDE") hooks.")
+        print("Config: \(status.configURL.path)")
+        print("Hooks binary: \(hooksBinary.path)")
+    }
+
+    private func uninstallAntigravity(profile: AntigravityHookProfile) throws {
+        let manager = AntigravityHookInstallationManager(profile: profile)
+        let status = try manager.uninstall()
+
+        print("Removed Open Island \(status.profile.identifier == .antigravity ? "Antigravity" : "Antigravity IDE") hooks.")
+        print("Config: \(status.configURL.path)")
+    }
+
+    private func statusAntigravity(profile: AntigravityHookProfile) throws {
+        let manager = AntigravityHookInstallationManager(profile: profile)
+        let status = try manager.status(hooksBinaryURL: hooksBinary)
+
+        print("Config: \(status.configURL.path)")
+        print("Managed hooks present: \(status.managedHooksPresent ? "yes" : "no")")
+        if let manifest = status.manifest {
+            print("Manifest: present")
+            print("Hook command: \(manifest.hookCommand)")
+        } else {
+            print("Manifest: missing")
+        }
+    }
+
+    // MARK: - Compatible JSON hooks (MiniMax, Devin, Freebuff)
+
+    private var minimaxProfile: CompatibleHookProfile {
+        var profile = CompatibleHookProfiles.minimax()
+        profile.baseDirectory = minimaxDirectory
+        return profile
+    }
+
+    private var devinProfile: CompatibleHookProfile {
+        var profile = CompatibleHookProfiles.devin()
+        profile.baseDirectory = devinDirectory
+        return profile
+    }
+
+    private var freebuffProfile: CompatibleHookProfile {
+        var profile = CompatibleHookProfiles.freebuff()
+        profile.baseDirectory = freebuffDirectory
+        return profile
+    }
+
+    private func installMinimax() throws {
+        try installCompatible(profile: minimaxProfile, label: "MiniMax Code")
+    }
+
+    private func uninstallMinimax() throws {
+        try uninstallCompatible(profile: minimaxProfile, label: "MiniMax Code")
+    }
+
+    private func statusMinimax() throws {
+        try statusCompatible(profile: minimaxProfile)
+    }
+
+    private func installDevin() throws {
+        try installCompatible(profile: devinProfile, label: "Devin")
+    }
+
+    private func uninstallDevin() throws {
+        try uninstallCompatible(profile: devinProfile, label: "Devin")
+    }
+
+    private func statusDevin() throws {
+        try statusCompatible(profile: devinProfile)
+    }
+
+    private func installFreebuff() throws {
+        try installCompatible(profile: freebuffProfile, label: "Freebuff")
+    }
+
+    private func uninstallFreebuff() throws {
+        try uninstallCompatible(profile: freebuffProfile, label: "Freebuff")
+    }
+
+    private func statusFreebuff() throws {
+        try statusCompatible(profile: freebuffProfile)
+    }
+
+    private func installCompatible(profile: CompatibleHookProfile, label: String) throws {
+        guard let hooksBinary else {
+            throw SetupError.usage
+        }
+
+        let manager = CompatibleHookInstallationManager(profile: profile)
+        let status = try manager.install(hooksBinaryURL: hooksBinary)
+
+        print("Installed Open Island \(label) hooks.")
+        print("Config: \(status.configURL.path)")
+        print("Hooks binary: \(hooksBinary.path)")
+        if profile.identifier == .freebuff {
+            print("Note: Freebuff asks you to approve each hook in Settings > Hooks before it runs.")
+        }
+    }
+
+    private func uninstallCompatible(profile: CompatibleHookProfile, label: String) throws {
+        let manager = CompatibleHookInstallationManager(profile: profile)
+        let status = try manager.uninstall()
+
+        print("Removed Open Island \(label) hooks.")
+        print("Config: \(status.configURL.path)")
+    }
+
+    private func statusCompatible(profile: CompatibleHookProfile) throws {
+        let manager = CompatibleHookInstallationManager(profile: profile)
+        let status = try manager.status(hooksBinaryURL: hooksBinary)
+
+        print("Config: \(status.configURL.path)")
+        print("Managed hooks present: \(status.managedHooksPresent ? "yes" : "no")")
+        if let manifest = status.manifest {
+            print("Manifest: present")
+            print("Hook command: \(manifest.hookCommand)")
+        } else {
+            print("Manifest: missing")
+        }
+    }
 }
 
 private enum SetupError: Error, LocalizedError {
@@ -493,6 +760,24 @@ private enum SetupError: Error, LocalizedError {
               swift run OpenIslandSetup installHermes [--hooks-binary /abs/path/to/OpenIslandHooks] [--hermes-dir /abs/path/to/.hermes]
               swift run OpenIslandSetup uninstallHermes [--hermes-dir /abs/path/to/.hermes]
               swift run OpenIslandSetup statusHermes [--hooks-binary /abs/path/to/OpenIslandHooks] [--hermes-dir /abs/path/to/.hermes]
+              swift run OpenIslandSetup installDevin [--hooks-binary /abs/path/to/OpenIslandHooks] [--devin-dir /abs/path/to/.config/devin]
+              swift run OpenIslandSetup uninstallDevin [--devin-dir /abs/path/to/.config/devin]
+              swift run OpenIslandSetup statusDevin [--hooks-binary /abs/path/to/OpenIslandHooks] [--devin-dir /abs/path/to/.config/devin]
+              swift run OpenIslandSetup installMinimax [--hooks-binary /abs/path/to/OpenIslandHooks] [--minimax-dir /abs/path/to/.minimax]
+              swift run OpenIslandSetup uninstallMinimax [--minimax-dir /abs/path/to/.minimax]
+              swift run OpenIslandSetup statusMinimax [--hooks-binary /abs/path/to/OpenIslandHooks] [--minimax-dir /abs/path/to/.minimax]
+              swift run OpenIslandSetup installFreebuff [--hooks-binary /abs/path/to/OpenIslandHooks] [--freebuff-dir /abs/path/to/.agents]
+              swift run OpenIslandSetup uninstallFreebuff [--freebuff-dir /abs/path/to/.agents]
+              swift run OpenIslandSetup statusFreebuff [--hooks-binary /abs/path/to/OpenIslandHooks] [--freebuff-dir /abs/path/to/.agents]
+              swift run OpenIslandSetup installAntigravity [--hooks-binary /abs/path/to/OpenIslandHooks] [--antigravity-dir /abs/path/to/.gemini/config]
+              swift run OpenIslandSetup uninstallAntigravity [--antigravity-dir /abs/path/to/.gemini/config]
+              swift run OpenIslandSetup statusAntigravity [--hooks-binary /abs/path/to/OpenIslandHooks] [--antigravity-dir /abs/path/to/.gemini/config]
+              swift run OpenIslandSetup installAntigravityIDE [--hooks-binary /abs/path/to/OpenIslandHooks] [--antigravity-ide-dir /abs/path/to/.gemini/antigravity-ide]
+              swift run OpenIslandSetup uninstallAntigravityIDE [--antigravity-ide-dir /abs/path/to/.gemini/antigravity-ide]
+              swift run OpenIslandSetup statusAntigravityIDE [--hooks-binary /abs/path/to/OpenIslandHooks] [--antigravity-ide-dir /abs/path/to/.gemini/antigravity-ide]
+              swift run OpenIslandSetup installT3Code
+              swift run OpenIslandSetup uninstallT3Code
+              swift run OpenIslandSetup statusT3Code
             """
         case let .missingValue(flag):
             "Missing value for \(flag)"
