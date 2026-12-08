@@ -37,6 +37,24 @@ private struct SetupCommand {
         case installHermes
         case uninstallHermes
         case statusHermes
+        case installT3Code
+        case uninstallT3Code
+        case statusT3Code
+        case installAntigravity
+        case uninstallAntigravity
+        case statusAntigravity
+        case installAntigravityIDE
+        case uninstallAntigravityIDE
+        case statusAntigravityIDE
+        case installMinimax
+        case uninstallMinimax
+        case statusMinimax
+        case installDevin
+        case uninstallDevin
+        case statusDevin
+        case installFreebuff
+        case uninstallFreebuff
+        case statusFreebuff
     }
 
     let action: Action
@@ -174,6 +192,13 @@ private struct SetupCommand {
             try uninstallHermes()
         case .statusHermes:
             try statusHermes()
+        case .installT3Code, .installAntigravity, .installAntigravityIDE, .installMinimax, .installDevin, .installFreebuff:
+            print("Not yet supported: no verified hook format. See docs/agents/.")
+        case .uninstallT3Code, .uninstallAntigravity, .uninstallAntigravityIDE, .uninstallMinimax, .uninstallDevin, .uninstallFreebuff:
+            print("Not yet supported: no verified hook format. See docs/agents/.")
+        case .statusT3Code, .statusAntigravity, .statusAntigravityIDE, .statusMinimax, .statusDevin, .statusFreebuff:
+            print("Managed hooks present: no")
+            print("Status: not yet supported (no verified hook format).")
         }
     }
 

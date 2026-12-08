@@ -55,3 +55,12 @@ This index is the repository map for humans and coding agents. Read these files 
 - [docs/island-position-investigation.md](./island-position-investigation.md) for notch and external-display placement work
 - [docs/notchi-integration.md](./notchi-integration.md) for integration notes related to Notchi
 - [docs/installed-app-bundle-analysis.md](./installed-app-bundle-analysis.md) for installed-app bundle observations
+
+## Agent Integration Notes
+
+- [docs/agents/t3-code.md](./agents/t3-code.md)
+- [docs/agents/antigravity.md](./agents/antigravity.md)
+- [docs/agents/antigravity-ide.md](./agents/antigravity-ide.md)
+- [docs/agents/minimax-code.md](./agents/minimax-code.md)
+- [docs/agents/devin.md](./agents/devin.md)
+- [docs/agents/freebuff.md](./agents/freebuff.md)
