@@ -238,6 +238,18 @@ extension AgentSession {
             return "ZCode"
         case .hermes:
             return "Hermes"
+        case .t3code:
+            return "T3 Code"
+        case .antigravity:
+            return "Antigravity"
+        case .antigravityIDE:
+            return "Antigravity IDE"
+        case .minimaxCode:
+            return "MiniMax Code"
+        case .devin:
+            return "Devin"
+        case .freebuff:
+            return "Freebuff"
         }
     }
 

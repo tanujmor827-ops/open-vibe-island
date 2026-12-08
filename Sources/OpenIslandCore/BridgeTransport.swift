@@ -92,6 +92,8 @@ public enum BridgeCommand: Equatable, Codable, Sendable {
     case processGrokHook(GrokHookPayload)
     case processPiHook(PiHookPayload)
     case processHermesHook(HermesHookPayload)
+    case processAntigravityHook(AntigravityHookPayload)
+    case processFreebuffHook(FreebuffHookPayload)
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -108,6 +110,8 @@ public enum BridgeCommand: Equatable, Codable, Sendable {
         case grokHook
         case piHook
         case hermesHook
+        case antigravityHook
+        case freebuffHook
     }
 
     private enum CommandType: String, Codable {
@@ -123,6 +127,8 @@ public enum BridgeCommand: Equatable, Codable, Sendable {
         case processGrokHook
         case processPiHook
         case processHermesHook
+        case processAntigravityHook
+        case processFreebuffHook
     }
 
     public init(from decoder: any Decoder) throws {
@@ -163,6 +169,10 @@ public enum BridgeCommand: Equatable, Codable, Sendable {
             self = .processPiHook(try container.decode(PiHookPayload.self, forKey: .piHook))
         case .processHermesHook:
             self = .processHermesHook(try container.decode(HermesHookPayload.self, forKey: .hermesHook))
+        case .processAntigravityHook:
+            self = .processAntigravityHook(try container.decode(AntigravityHookPayload.self, forKey: .antigravityHook))
+        case .processFreebuffHook:
+            self = .processFreebuffHook(try container.decode(FreebuffHookPayload.self, forKey: .freebuffHook))
         }
     }
 
@@ -209,6 +219,12 @@ public enum BridgeCommand: Equatable, Codable, Sendable {
         case let .processHermesHook(payload):
             try container.encode(CommandType.processHermesHook, forKey: .type)
             try container.encode(payload, forKey: .hermesHook)
+        case let .processAntigravityHook(payload):
+            try container.encode(CommandType.processAntigravityHook, forKey: .type)
+            try container.encode(payload, forKey: .antigravityHook)
+        case let .processFreebuffHook(payload):
+            try container.encode(CommandType.processFreebuffHook, forKey: .type)
+            try container.encode(payload, forKey: .freebuffHook)
         }
     }
 }

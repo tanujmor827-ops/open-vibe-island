@@ -430,6 +430,11 @@ struct SetupSettingsPane: View {
     @State private var confirmingUninstallPi = false
     @State private var confirmingUninstallOhMyPi = false
     @State private var confirmingUninstallHermes = false
+    @State private var confirmingUninstallDevin = false
+    @State private var confirmingUninstallMinimax = false
+    @State private var confirmingUninstallFreebuff = false
+    @State private var confirmingUninstallAntigravity = false
+    @State private var confirmingUninstallAntigravityIDE = false
     @State private var confirmingUninstallClaudeUsage = false
 
     private var lang: LanguageManager { model.lang }
@@ -703,6 +708,100 @@ struct SetupSettingsPane: View {
                 } message: {
                     Text("This will remove Open Island hooks from ~/.hermes/config.yaml.")
                 }
+
+                hookRow(
+                    name: "Devin",
+                    installed: model.devinHooksInstalled,
+                    busy: model.isDevinHookSetupBusy,
+                    configLocationURL: model.devinHookStatus?.configURL ?? devinHookConfigURL,
+                    installAction: { model.installDevinHooks() },
+                    uninstallAction: { confirmingUninstallDevin = true }
+                )
+                .alert(lang.t("settings.general.uninstallConfirmTitle"), isPresented: $confirmingUninstallDevin) {
+                    Button(lang.t("settings.general.uninstallConfirmAction"), role: .destructive) {
+                        model.uninstallDevinHooks()
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {}
+                } message: {
+                    Text("This will remove Open Island hooks from ~/.config/devin/config.json.")
+                }
+
+                hookRow(
+                    name: "MiniMax Code",
+                    installed: model.minimaxHooksInstalled,
+                    busy: model.isMinimaxHookSetupBusy,
+                    configLocationURL: model.minimaxHookStatus?.configURL ?? minimaxHookConfigURL,
+                    installAction: { model.installMinimaxHooks() },
+                    uninstallAction: { confirmingUninstallMinimax = true }
+                )
+                .alert(lang.t("settings.general.uninstallConfirmTitle"), isPresented: $confirmingUninstallMinimax) {
+                    Button(lang.t("settings.general.uninstallConfirmAction"), role: .destructive) {
+                        model.uninstallMinimaxHooks()
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {}
+                } message: {
+                    Text("This will remove Open Island hooks from ~/.minimax/hooks.json.")
+                }
+
+                hookRow(
+                    name: "Freebuff",
+                    installed: model.freebuffHooksInstalled,
+                    busy: model.isFreebuffHookSetupBusy,
+                    configLocationURL: model.freebuffHookStatus?.configURL ?? freebuffHookConfigURL,
+                    installAction: { model.installFreebuffHooks() },
+                    uninstallAction: { confirmingUninstallFreebuff = true }
+                )
+                .alert(lang.t("settings.general.uninstallConfirmTitle"), isPresented: $confirmingUninstallFreebuff) {
+                    Button(lang.t("settings.general.uninstallConfirmAction"), role: .destructive) {
+                        model.uninstallFreebuffHooks()
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {}
+                } message: {
+                    Text("This will remove Open Island hooks from ~/.agents/hooks.json. Approve them again in Freebuff's hook settings after reinstalling.")
+                }
+
+                hookRow(
+                    name: "Antigravity",
+                    installed: model.antigravityHooksInstalled,
+                    busy: model.isAntigravityHookSetupBusy,
+                    configLocationURL: model.antigravityHookStatus?.configURL ?? antigravityHookConfigURL,
+                    installAction: { model.installAntigravityHooks() },
+                    uninstallAction: { confirmingUninstallAntigravity = true }
+                )
+                .alert(lang.t("settings.general.uninstallConfirmTitle"), isPresented: $confirmingUninstallAntigravity) {
+                    Button(lang.t("settings.general.uninstallConfirmAction"), role: .destructive) {
+                        model.uninstallAntigravityHooks()
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {}
+                } message: {
+                    Text("This will remove the open-island entry from ~/.gemini/config/hooks.json.")
+                }
+
+                hookRow(
+                    name: "Antigravity IDE",
+                    installed: model.antigravityIDEHooksInstalled,
+                    busy: model.isAntigravityIDEHookSetupBusy,
+                    configLocationURL: model.antigravityIDEHookStatus?.configURL ?? antigravityIDEHookConfigURL,
+                    installAction: { model.installAntigravityIDEHooks() },
+                    uninstallAction: { confirmingUninstallAntigravityIDE = true }
+                )
+                .alert(lang.t("settings.general.uninstallConfirmTitle"), isPresented: $confirmingUninstallAntigravityIDE) {
+                    Button(lang.t("settings.general.uninstallConfirmAction"), role: .destructive) {
+                        model.uninstallAntigravityIDEHooks()
+                    }
+                    Button(lang.t("settings.general.cancel"), role: .cancel) {}
+                } message: {
+                    Text("This will remove the open-island entry from ~/.gemini/antigravity-ide/hooks.json.")
+                }
+
+                HStack(alignment: .top) {
+                    Label("T3 Code", systemImage: "terminal")
+                    Spacer()
+                    Text("Tagged automatically: runs T3 starts with Claude Code or Codex are reported as T3 Code. No hook file to install.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                }
             }
 
             Section {
@@ -891,6 +990,31 @@ struct SetupSettingsPane: View {
     private var hermesHookConfigURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".hermes/config.yaml")
+    }
+
+    private var devinHookConfigURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".config/devin/config.json")
+    }
+
+    private var minimaxHookConfigURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".minimax/hooks.json")
+    }
+
+    private var freebuffHookConfigURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".agents/hooks.json")
+    }
+
+    private var antigravityHookConfigURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".gemini/config/hooks.json")
+    }
+
+    private var antigravityIDEHookConfigURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".gemini/antigravity-ide/hooks.json")
     }
 
     private var hasErrors: Bool {

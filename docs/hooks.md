@@ -1,6 +1,6 @@
 # Hook System
 
-OpenIsland receives lifecycle events from managed hook CLIs and runtime extensions. Codex, Claude-family agents, Gemini CLI, Grok Build, Kimi CLI, and ZCode invoke `OpenIslandHooks`; Pi and Oh My Pi load a TypeScript extension. Both paths forward typed payloads to the app over its Unix socket. Hook sources that support blocking can receive directives on stdout; Pi-family extensions are fire-and-forget.
+OpenIsland receives lifecycle events from managed hook CLIs and runtime extensions. Codex, Claude-family agents, Gemini CLI, Grok Build, Kimi CLI, ZCode, Devin, MiniMax Code, Freebuff, and Antigravity invoke `OpenIslandHooks`; Pi and Oh My Pi load a TypeScript extension. Both paths forward typed payloads to the app over its Unix socket. Hook sources that support blocking can receive directives on stdout; Pi-family extensions are fire-and-forget.
 
 ## Architecture
 
@@ -524,6 +524,58 @@ Or use **Settings → Setup → Hermes** in the app.
 
 ---
 
+## Claude-compatible agents (`--source devin`, `minimax`, `t3code`)
+
+Devin, MiniMax Code, and T3 Code all speak Claude Code's hook payload. The CLI
+decodes them with `ClaudeHookPayload` and routes them through
+`processClaudeHook`, so the event handling, permission cards, and directive
+output are identical to Claude Code.
+
+| Agent | Hook file | Events installed | Notes |
+|---|---|---|---|
+| Devin (`--source devin`) | `~/.config/devin/config.json` | SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, SubagentStart/Stop, Stop, PreCompact, SessionEnd | Root object keeps `version: 1`. |
+| MiniMax Code (`--source minimax`) | `~/.minimax/hooks.json` | Same as Devin plus PostCompact | Sets `enabled: true`, file mode `600`, timeout 10 s (3 s for SessionEnd). |
+| T3 Code (`--source t3code`) | none | none | Env-based tagging only. See below. |
+
+### T3 Code
+
+T3 Code runs provider CLIs with their own configs and exposes no user-level
+hook file. The hooks CLI detects T3 via `T3CODE_HOME`, `T3CODE_CLI_PATH`,
+`T3CODE_DESKTOP_HOST_SCOPE`, or a `CODEX_INTERNAL_ORIGINATOR_OVERRIDE`
+containing `T3`, and reports the session as T3 Code on the Claude-compatible
+path. See [docs/agents/t3-code.md](agents/t3-code.md).
+
+---
+
+## Freebuff Hooks (`--source freebuff`)
+
+Freebuff reads user hooks from `~/.agents/hooks.json`. Only `PreToolUse` and
+`PostToolUse` are runnable, so Open Island installs just those two and treats
+the session as tool-lifecycle-only. The stdin envelope has no `session_id`, so
+the decoder derives a stable per-workspace id. Freebuff asks the user to
+approve each hook before it runs, which Open Island cannot bypass. See
+[docs/agents/freebuff.md](agents/freebuff.md).
+
+---
+
+## Antigravity Hooks (`--source antigravity`, `antigravityide`)
+
+Antigravity uses a dedicated camelCase payload (`hookEventName`,
+`conversationId`, `toolCall`, …) and a named-container hook file:
+
+- App: `~/.gemini/config/hooks.json`
+- IDE: `~/.gemini/antigravity-ide/hooks.json`
+
+Open Island owns the `open-island` container in each file and leaves other
+containers alone. `PreToolUse`/`PostToolUse` are matcher groups; the other
+events are flat handler arrays. The decoder maps `conversationId` to the
+session id and answers `PreToolUse` with `{"decision":"allow"}` so
+Antigravity's own permission flow stays in charge. See
+[docs/agents/antigravity.md](agents/antigravity.md) and
+[docs/agents/antigravity-ide.md](agents/antigravity-ide.md).
+
+---
+
 ## Terminal Auto-detection
 
 The hook process infers the terminal type from environment variables at runtime:
@@ -552,6 +604,10 @@ For iTerm, Terminal, and Ghostty the process additionally runs an AppleScript qu
 | [`Sources/OpenIslandCore/GeminiHooks.swift`](../Sources/OpenIslandCore/GeminiHooks.swift) | Gemini CLI payload model, terminal detection, metadata helpers |
 | [`Sources/OpenIslandCore/GrokHooks.swift`](../Sources/OpenIslandCore/GrokHooks.swift) | Grok Build payload model, terminal detection, lifecycle summaries |
 | [`Sources/OpenIslandCore/GrokHookInstaller.swift`](../Sources/OpenIslandCore/GrokHookInstaller.swift) | Writes `~/.grok/hooks/open-island.json` |
+| [`Sources/OpenIslandCore/CompatibleAgentHookInstallation.swift`](../Sources/OpenIslandCore/CompatibleAgentHookInstallation.swift) | Claude-shaped JSON installer for Devin, MiniMax Code, and Freebuff |
+| [`Sources/OpenIslandCore/AntigravityHookInstallation.swift`](../Sources/OpenIslandCore/AntigravityHookInstallation.swift) | Named-container installer for Antigravity and Antigravity IDE |
+| [`Sources/OpenIslandCore/AntigravityHooks.swift`](../Sources/OpenIslandCore/AntigravityHooks.swift) | Antigravity payload model and output encoder |
+| [`Sources/OpenIslandCore/FreebuffHooks.swift`](../Sources/OpenIslandCore/FreebuffHooks.swift) | Freebuff payload model and workspace-derived session id |
 | [`Sources/OpenIslandCore/PiHooks.swift`](../Sources/OpenIslandCore/PiHooks.swift) | Pi/OMP payload model and session metadata helpers |
 | [`Sources/OpenIslandCore/PiExtensionInstallationManager.swift`](../Sources/OpenIslandCore/PiExtensionInstallationManager.swift) | Installs and removes the runtime-specific TypeScript extension |
 | [`Sources/OpenIslandCore/PiSessionRegistry.swift`](../Sources/OpenIslandCore/PiSessionRegistry.swift) | Persists recent Pi and OMP sessions |

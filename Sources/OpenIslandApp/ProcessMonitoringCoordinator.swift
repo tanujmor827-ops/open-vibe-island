@@ -618,6 +618,37 @@ final class ProcessMonitoringCoordinator {
             }
         }
 
+        // Agents without a recoverable per-session process mapping. All of
+        // them are hook-managed and their session ids never appear in
+        // ps/lsof, so keep non-ended sessions alive while the owning app is
+        // running and expire completed ones after a staleness window (the
+        // same pattern as Hermes/Cursor). Freebuff has no session-start hook
+        // at all, so this is the only thing that keeps its row alive between
+        // tool calls.
+        let appScopedAgentLiveness: [(tool: AgentTool, bundleID: String)] = [
+            (.t3code, "com.t3tools.t3code"),
+            (.antigravity, "com.google.antigravity"),
+            (.antigravityIDE, "com.google.antigravity-ide"),
+            (.minimaxCode, "com.minimax.agent"),
+            (.devin, "com.exafunction.windsurf"),
+            (.freebuff, "com.freebuff.desktop"),
+        ]
+
+        for (tool, bundleID) in appScopedAgentLiveness {
+            guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else {
+                continue
+            }
+
+            for session in sessions
+            where session.tool == tool && !session.isDemoSession && !session.isSessionEnded {
+                let isStale = session.phase == .completed
+                    && session.updatedAt.addingTimeInterval(Self.hermesStalenessTimeout) < Date.now
+                if !isStale {
+                    aliveIDs.insert(session.id)
+                }
+            }
+        }
+
         // Cursor sessions: prefer concrete cursor-agent processes when they
         // are visible (Cursor CLI / integrated terminal), then fall back to
         // app-level liveness for IDE-only hook sessions where there is no
@@ -1658,6 +1689,18 @@ final class ProcessMonitoringCoordinator {
             return "ZCode \(session.id.prefix(8))"
         case .hermes:
             return "Hermes \(session.id.prefix(8))"
+        case .t3code:
+            return "T3 Code \(session.id.prefix(8))"
+        case .antigravity:
+            return "Antigravity \(session.id.prefix(8))"
+        case .antigravityIDE:
+            return "Antigravity IDE \(session.id.prefix(8))"
+        case .minimaxCode:
+            return "MiniMax Code \(session.id.prefix(8))"
+        case .devin:
+            return "Devin \(session.id.prefix(8))"
+        case .freebuff:
+            return "Freebuff \(session.id.prefix(8))"
         }
     }
 }

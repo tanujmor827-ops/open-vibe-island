@@ -140,6 +140,31 @@ final class AppModel {
     var hermesHookStatus: HermesHookInstallationStatus? { hooks.hermesHookStatus }
     var hermesHookStatusTitle: String { hooks.hermesHookStatusTitle }
     var hermesHookStatusSummary: String { hooks.hermesHookStatusSummary }
+    var devinHooksInstalled: Bool { hooks.devinHooksInstalled }
+    var isDevinHookSetupBusy: Bool { hooks.isDevinHookSetupBusy }
+    var devinHookStatus: CompatibleHookInstallationStatus? { hooks.devinHookStatus }
+    var devinHookStatusTitle: String { hooks.devinHookStatusTitle }
+    var devinHookStatusSummary: String { hooks.devinHookStatusSummary }
+    var minimaxHooksInstalled: Bool { hooks.minimaxHooksInstalled }
+    var isMinimaxHookSetupBusy: Bool { hooks.isMinimaxHookSetupBusy }
+    var minimaxHookStatus: CompatibleHookInstallationStatus? { hooks.minimaxHookStatus }
+    var minimaxHookStatusTitle: String { hooks.minimaxHookStatusTitle }
+    var minimaxHookStatusSummary: String { hooks.minimaxHookStatusSummary }
+    var freebuffHooksInstalled: Bool { hooks.freebuffHooksInstalled }
+    var isFreebuffHookSetupBusy: Bool { hooks.isFreebuffHookSetupBusy }
+    var freebuffHookStatus: CompatibleHookInstallationStatus? { hooks.freebuffHookStatus }
+    var freebuffHookStatusTitle: String { hooks.freebuffHookStatusTitle }
+    var freebuffHookStatusSummary: String { hooks.freebuffHookStatusSummary }
+    var antigravityHooksInstalled: Bool { hooks.antigravityHooksInstalled }
+    var isAntigravityHookSetupBusy: Bool { hooks.isAntigravityHookSetupBusy }
+    var antigravityHookStatus: AntigravityHookInstallationStatus? { hooks.antigravityHookStatus }
+    var antigravityHookStatusTitle: String { hooks.antigravityHookStatusTitle }
+    var antigravityHookStatusSummary: String { hooks.antigravityHookStatusSummary }
+    var antigravityIDEHooksInstalled: Bool { hooks.antigravityIDEHooksInstalled }
+    var isAntigravityIDEHookSetupBusy: Bool { hooks.isAntigravityIDEHookSetupBusy }
+    var antigravityIDEHookStatus: AntigravityHookInstallationStatus? { hooks.antigravityIDEHookStatus }
+    var antigravityIDEHookStatusTitle: String { hooks.antigravityIDEHookStatusTitle }
+    var antigravityIDEHookStatusSummary: String { hooks.antigravityIDEHookStatusSummary }
     var kimiHooksInstalled: Bool { hooks.kimiHooksInstalled }
     var isKimiHookSetupBusy: Bool { hooks.isKimiHookSetupBusy }
     var kimiHookStatus: KimiHookInstallationStatus? { hooks.kimiHookStatus }
@@ -188,6 +213,11 @@ final class AppModel {
             || hooks.grokHooksInstalled
             || hooks.zcodeHooksInstalled
             || hooks.hermesHooksInstalled
+            || hooks.devinHooksInstalled
+            || hooks.minimaxHooksInstalled
+            || hooks.freebuffHooksInstalled
+            || hooks.antigravityHooksInstalled
+            || hooks.antigravityIDEHooksInstalled
             || hooks.piExtensionInstalled
             || hooks.ohMyPiExtensionInstalled
     }
@@ -228,6 +258,16 @@ final class AppModel {
     func uninstallZcodeHooks() { hooks.uninstallZcodeHooks() }
     func installHermesHooks() { hooks.installHermesHooks() }
     func uninstallHermesHooks() { hooks.uninstallHermesHooks() }
+    func installDevinHooks() { hooks.installDevinHooks() }
+    func uninstallDevinHooks() { hooks.uninstallDevinHooks() }
+    func installMinimaxHooks() { hooks.installMinimaxHooks() }
+    func uninstallMinimaxHooks() { hooks.uninstallMinimaxHooks() }
+    func installFreebuffHooks() { hooks.installFreebuffHooks() }
+    func uninstallFreebuffHooks() { hooks.uninstallFreebuffHooks() }
+    func installAntigravityHooks() { hooks.installAntigravityHooks() }
+    func uninstallAntigravityHooks() { hooks.uninstallAntigravityHooks() }
+    func installAntigravityIDEHooks() { hooks.installAntigravityIDEHooks() }
+    func uninstallAntigravityIDEHooks() { hooks.uninstallAntigravityIDEHooks() }
     func refreshPiExtensionStatuses() { hooks.refreshPiExtensionStatuses() }
     func installPiExtension() { hooks.installPiExtension() }
     func uninstallPiExtension() { hooks.uninstallPiExtension() }
